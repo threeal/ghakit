@@ -1,0 +1,25 @@
+name: Publish
+on:
+  release:
+    types: [published]
+jobs:
+  npm:
+    name: npm
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download package
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$GITHUB_REF_NAME" --pattern "*.tgz"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          registry-url: https://registry.npmjs.org
+
+      - name: Stage package
+        run: npm stage publish ./*.tgz
